@@ -10,11 +10,14 @@
   "scripts": {
     "dev": "concurrently \"npm run dev --workspace backend\" \"npm run dev --workspace frontend\"",
     "build": "npm run build --workspace backend && npm run build --workspace frontend",
-    "test": "npm run test --workspace backend",
+    "test": "npm run test --workspace backend && npm run test --workspace frontend",
+    "test:unit": "npm run test:unit --workspace backend && npm run test --workspace frontend",
+    "test:integration": "npm run test:integration --workspace backend",
     "db:generate": "npm run db:generate --workspace backend",
     "db:migrate": "npm run db:migrate --workspace backend",
     "db:studio": "npm run db:studio --workspace backend",
     "db:seed:demo": "npm run db:seed:demo --workspace backend",
+    "db:test:prepare": "npm run db:test:prepare --workspace backend",
     "format": "prettier --write ."
   },
   "devDependencies": {

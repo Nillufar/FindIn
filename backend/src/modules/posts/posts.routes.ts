@@ -1,6 +1,5 @@
 import {Router} from 'express';
-import {z} from 'zod';
-import {POST_KINDS, SOURCE_TYPES, TIMELINE_CLASSES, type PostDetail} from '@findin/shared';
+import type {PostDetail} from '@findin/shared';
 import {HttpError} from '../../lib/http-error.js';
 import {prisma} from '../../lib/prisma.js';
 import {
@@ -14,26 +13,10 @@ import {
     userSummarySelect,
 } from '../../lib/mappers.js';
 import {asyncHandler, currentUserId, requireUser, routeParam} from '../../middleware/auth.js';
+import {assertInvitationReopenable} from '../invitations/invitation.policy.js';
+import {inviteSchema, messageSchema, postInputSchema} from './posts.schemas.js';
 
 export const postsRouter = Router();
-
-const postInputSchema = z.object({
-    kind: z.enum(POST_KINDS),
-    title: z.string().trim().min(3).max(120),
-    description: z.string().trim().min(10).max(4000),
-    fieldOfStudy: z.string().trim().min(1).max(120),
-    minWeeklyHours: z.coerce.number().int().min(1).max(80),
-    timeline: z.enum(TIMELINE_CLASSES),
-    requiredSkills: z.array(z.string().max(48)).max(15).default([]),
-    sourceType: z.union([z.literal(''), z.enum(SOURCE_TYPES)]).optional(),
-    repositoryUrl: z.union([z.literal(''), z.string().trim().url().max(300)]).optional(),
-    location: z.string().trim().max(120).optional(),
-    compensation: z.string().trim().max(120).optional(),
-    organizationId: z.string().uuid().optional().or(z.literal('')),
-});
-
-const messageSchema = z.object({message: z.string().trim().max(1000).optional()});
-const inviteSchema = messageSchema.extend({userId: z.string().uuid()});
 
 async function requireOrganizationAdmin(userId: string, organizationId: string) {
     const membership = await prisma.membership.findFirst({where: {userId, organizationId, isAdmin: true}});
@@ -51,12 +34,7 @@ async function openInvitation(data: {
     const existing = await prisma.invitation.findUnique({
         where: {projectId_applicantId: {projectId: data.projectId, applicantId: data.applicantId}},
     });
-    if (existing?.status === 'ACCEPTED') throw new HttpError(409, 'Already part of this team');
-    if (existing?.status === 'PENDING') {
-        throw new HttpError(409, existing.type === 'INVITE'
-            ? 'There is already an invitation waiting for a reply'
-            : 'There is already a request waiting for a reply');
-    }
+    assertInvitationReopenable(existing);
     const row = existing
         ? await prisma.invitation.update({
             where: {id: existing.id},

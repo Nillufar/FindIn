@@ -75,6 +75,17 @@ Frontend: `http://localhost:5173`
 API: `http://localhost:4000`  
 Health check: `curl http://localhost:4000/api/health`
 
+## Testing
+
+```bash
+npm run test:unit          # backend + frontend unit tests (no database)
+npm run db:test:prepare    # create findin_test and apply migrations (needs Postgres)
+npm run test:integration   # API tests against findin_test
+npm test                   # unit then integration
+```
+
+Integration suites skip automatically if Postgres is not reachable.
+
 ## Branching
 
 ```bash

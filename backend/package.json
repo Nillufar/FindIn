@@ -7,11 +7,14 @@
     "dev": "tsx watch src/server.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/server.js",
-    "test": "tsx --test \"src/**/*.test.ts\"",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "tsx --test \"src/lib/**/*.test.ts\" \"src/modules/**/*.unit.test.ts\" \"src/modules/matching/project-search.query.test.ts\"",
+    "test:integration": "tsx --import ./src/test/register-env.ts --test --test-concurrency=1 \"src/**/*.integration.test.ts\"",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --name init",
     "db:studio": "prisma studio",
-    "db:seed:demo": "tsx prisma/seed-demo.ts"
+    "db:seed:demo": "tsx prisma/seed-demo.ts",
+    "db:test:prepare": "tsx scripts/prepare-test-db.ts"
   },
   "dependencies": {
     "@findin/shared": "*",
@@ -25,7 +28,9 @@
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.0",
     "@types/node": "^22.10.5",
+    "@types/supertest": "^6.0.3",
     "prisma": "^6.2.1",
+    "supertest": "^7.3.2",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2"
   }

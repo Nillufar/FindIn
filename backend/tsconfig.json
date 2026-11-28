@@ -12,5 +12,11 @@
   },
   "include": [
     "src"
+  ],
+  "exclude": [
+    "src/**/*.test.ts",
+    "src/**/*.unit.test.ts",
+    "src/**/*.integration.test.ts",
+    "src/test/**"
   ]
 }

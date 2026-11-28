@@ -1,6 +1,6 @@
 import type {ProjectSearchFilters, ProjectSearchResponse} from '@findin/shared';
 
-function buildSearchParams(filters: ProjectSearchFilters): URLSearchParams {
+export function buildSearchParams(filters: ProjectSearchFilters): URLSearchParams {
     const params = new URLSearchParams();
 
     if (filters.kind) {

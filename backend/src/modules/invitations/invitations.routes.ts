@@ -1,13 +1,19 @@
 import {Router} from 'express';
-import {z} from 'zod';
 import {HttpError} from '../../lib/http-error.js';
 import {prisma} from '../../lib/prisma.js';
 import {invitationSelect, toInvitationView} from '../../lib/mappers.js';
 import {asyncHandler, currentUserId, requireUser, routeParam} from '../../middleware/auth.js';
+import {respondSchema} from '../posts/posts.schemas.js';
+import {
+    assertPending,
+    decisionToStatus,
+    membershipTitleFor,
+    responderIdFor,
+    senderIdFor,
+    shouldRecordMembership,
+} from './invitation.policy.js';
 
 export const invitationsRouter = Router();
-
-const respondSchema = z.object({decision: z.enum(['ACCEPT', 'DECLINE'])});
 
 /**
  * Accept or decline. A REQUEST (someone asked to join) is answered by the post owner;
@@ -25,11 +31,12 @@ invitationsRouter.post('/:invitationId/respond', requireUser, asyncHandler(async
     });
     if (!invitation) throw new HttpError(404, 'Request not found');
 
-    const responderId = invitation.type === 'REQUEST' ? invitation.project.ownerId : invitation.applicantId;
-    if (responderId !== userId) throw new HttpError(403, 'Only the other side can answer this');
-    if (invitation.status !== 'PENDING') throw new HttpError(409, 'This was already answered');
+    if (responderIdFor(invitation, invitation.project.ownerId) !== userId) {
+        throw new HttpError(403, 'Only the other side can answer this');
+    }
+    assertPending(invitation.status);
 
-    const status = decision === 'ACCEPT' ? 'ACCEPTED' : 'DECLINED';
+    const status = decisionToStatus(decision);
     const updated = await prisma.$transaction(async (tx) => {
         const row = await tx.invitation.update({
             where: {id: invitation.id},
@@ -38,16 +45,16 @@ invitationsRouter.post('/:invitationId/respond', requireUser, asyncHandler(async
         });
 
         const {project} = invitation;
-        if (status === 'ACCEPTED' && project.organizationId && project.kind !== 'PROJECT') {
+        if (shouldRecordMembership(project, status)) {
             const alreadyRecorded = await tx.membership.findFirst({
                 where: {userId: invitation.applicantId, sourcePostId: project.id},
             });
-            if (!alreadyRecorded) {
+            if (!alreadyRecorded && project.organizationId) {
                 await tx.membership.create({
                     data: {
                         userId: invitation.applicantId,
                         organizationId: project.organizationId,
-                        title: project.kind === 'JOB' ? project.title : `Collaborator · ${project.title}`,
+                        title: membershipTitleFor(project),
                         sourcePostId: project.id,
                     },
                 });
@@ -64,9 +71,8 @@ invitationsRouter.post('/:invitationId/cancel', requireUser, asyncHandler(async 
     const userId = currentUserId(request);
     const invitation = await prisma.invitation.findUnique({where: {id: routeParam(request, 'invitationId')}});
     if (!invitation) throw new HttpError(404, 'Request not found');
-    const senderId = invitation.type === 'REQUEST' ? invitation.applicantId : invitation.inviterId;
-    if (senderId !== userId) throw new HttpError(403, 'Only the sender can withdraw this');
-    if (invitation.status !== 'PENDING') throw new HttpError(409, 'This was already answered');
+    if (senderIdFor(invitation) !== userId) throw new HttpError(403, 'Only the sender can withdraw this');
+    assertPending(invitation.status);
 
     const row = await prisma.invitation.update({
         where: {id: invitation.id},
