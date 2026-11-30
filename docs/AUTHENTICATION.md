@@ -2,6 +2,13 @@
 
 The frontend uses a backend-mediated OAuth authorization-code flow and a signed session cookie.
 
+## Design decision
+
+During iterative development, the team selected Google and GitHub sign-in instead of managing local passwords. This
+agile refinement reduces password-handling risk, fits a developer collaboration platform, and lets the application rely
+on verified provider identities. The SRS baseline should be updated through change control so its authentication wording
+matches this implemented direction.
+
 ## Current behavior
 
 - Login and signup use the same provider-based entry point.

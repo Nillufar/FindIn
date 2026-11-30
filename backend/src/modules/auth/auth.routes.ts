@@ -1,10 +1,11 @@
-import {randomBytes, timingSafeEqual} from 'node:crypto';
+import {randomBytes} from 'node:crypto';
 import {Router} from 'express';
 import {env} from '../../config/env.js';
 import {getCookie} from '../../lib/cookies.js';
 import {prisma} from '../../lib/prisma.js';
 import {clearSessionCookie, setSessionCookie} from '../../lib/session.js';
 import {asyncHandler, routeParam} from '../../middleware/auth.js';
+import {statesMatch} from './oauth-state.js';
 
 type Provider = 'google' | 'github';
 
@@ -39,13 +40,6 @@ function setStateCookie(response: { append: (name: string, value: string) => voi
 
 function clearStateCookie(response: { append: (name: string, value: string) => void }) {
     response.append('Set-Cookie', `${STATE_COOKIE}=; HttpOnly; SameSite=Lax; Path=/api/auth; Max-Age=0`);
-}
-
-function statesMatch(received: string | undefined, expected: string | undefined) {
-    if (!received || !expected) return false;
-    const receivedBuffer = Buffer.from(received);
-    const expectedBuffer = Buffer.from(expected);
-    return receivedBuffer.length === expectedBuffer.length && timingSafeEqual(receivedBuffer, expectedBuffer);
 }
 
 function redirectWithError(response: { redirect: (url: string) => void }, message: string) {

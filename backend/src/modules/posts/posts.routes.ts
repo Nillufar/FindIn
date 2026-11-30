@@ -14,6 +14,7 @@ import {
     userSummarySelect,
 } from '../../lib/mappers.js';
 import {asyncHandler, currentUserId, requireUser, routeParam} from '../../middleware/auth.js';
+import {inviteSchema, messageSchema} from './post-input.js';
 
 export const postsRouter = Router();
 
@@ -31,9 +32,6 @@ const postInputSchema = z.object({
     compensation: z.string().trim().max(120).optional(),
     organizationId: z.string().uuid().optional().or(z.literal('')),
 });
-
-const messageSchema = z.object({message: z.string().trim().max(1000).optional()});
-const inviteSchema = messageSchema.extend({userId: z.string().uuid()});
 
 async function requireOrganizationAdmin(userId: string, organizationId: string) {
     const membership = await prisma.membership.findFirst({where: {userId, organizationId, isAdmin: true}});
