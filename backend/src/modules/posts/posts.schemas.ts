@@ -16,6 +16,11 @@ export const postInputSchema = z.object({
     organizationId: z.string().uuid().optional().or(z.literal('')),
 });
 
-export const messageSchema = z.object({message: z.string().trim().max(1000).optional()});
+/** SRS constraint for the optional introduction attached to a request or invitation. */
+export const INVITATION_MESSAGE_MAX_LENGTH = 500;
+
+export const messageSchema = z.object({
+    message: z.string().trim().max(INVITATION_MESSAGE_MAX_LENGTH).optional(),
+});
 export const inviteSchema = messageSchema.extend({userId: z.string().uuid()});
 export const respondSchema = z.object({decision: z.enum(['ACCEPT', 'DECLINE'])});

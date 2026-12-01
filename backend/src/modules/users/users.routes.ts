@@ -52,8 +52,21 @@ const peopleSearchSchema = z.object({
     offset: z.coerce.number().int().min(0).max(10_000).default(0),
 });
 
-/** Builds the full profile. `includePrivate` adds the email, which only the owner sees. */
-export async function loadUserProfile(userId: string, includePrivate: boolean): Promise<UserProfile> {
+/**
+ * Builds a profile and reveals off-platform contact details only to the profile
+ * owner or to a user connected through an accepted request/invitation (FR-06, NFR-04).
+ */
+export async function loadUserProfile(userId: string, viewerId: string): Promise<UserProfile> {
+    const canViewContact = userId === viewerId || Boolean(await prisma.invitation.findFirst({
+        where: {
+            status: 'ACCEPTED',
+            OR: [
+                {applicantId: userId, project: {ownerId: viewerId}},
+                {applicantId: viewerId, project: {ownerId: userId}},
+            ],
+        },
+        select: {id: true},
+    }));
     const user = await prisma.user.findUnique({
         where: {id: userId},
         include: {
@@ -77,15 +90,15 @@ export async function loadUserProfile(userId: string, includePrivate: boolean): 
 
     return {
         ...toUserSummary(user),
-        email: includePrivate ? user.email : undefined,
+        email: canViewContact ? user.email : undefined,
         bio: user.bio ?? undefined,
         graduationYear: user.graduationYear ?? undefined,
         interests: user.interests,
         skills: user.skills,
-        linkedinUrl: user.linkedinUrl ?? undefined,
-        githubUrl: user.githubUrl ?? undefined,
-        websiteUrl: user.websiteUrl ?? undefined,
-        resumeUrl: user.resumeUrl ?? undefined,
+        linkedinUrl: canViewContact ? user.linkedinUrl ?? undefined : undefined,
+        githubUrl: canViewContact ? user.githubUrl ?? undefined : undefined,
+        websiteUrl: canViewContact ? user.websiteUrl ?? undefined : undefined,
+        resumeUrl: canViewContact ? user.resumeUrl ?? undefined : undefined,
         memberships: user.memberships.map(toMembershipView),
         posts: user.projects.map(toProjectCard),
         teams: user.applications.map((entry) => toProjectCard(entry.project)),
@@ -94,7 +107,8 @@ export async function loadUserProfile(userId: string, includePrivate: boolean): 
 }
 
 usersRouter.get('/me', requireUser, asyncHandler(async (request, response) => {
-    response.json(await loadUserProfile(currentUserId(request), true));
+    const userId = currentUserId(request);
+    response.json(await loadUserProfile(userId, userId));
 }));
 
 usersRouter.put('/me', requireUser, asyncHandler(async (request, response) => {
@@ -117,7 +131,7 @@ usersRouter.put('/me', requireUser, asyncHandler(async (request, response) => {
             resumeUrl: input.resumeUrl ?? null,
         },
     });
-    response.json(await loadUserProfile(userId, true));
+    response.json(await loadUserProfile(userId, userId));
 }));
 
 /** Adds a role the person already has, e.g. "Barista at Campus Café" or "Member of Chess Club". */
@@ -138,14 +152,14 @@ usersRouter.post('/me/experience', requireUser, asyncHandler(async (request, res
             endedAt: input.isCurrent ? null : new Date(),
         },
     });
-    response.status(201).json(await loadUserProfile(userId, true));
+    response.status(201).json(await loadUserProfile(userId, userId));
 }));
 
 usersRouter.delete('/me/experience/:membershipId', requireUser, asyncHandler(async (request, response) => {
     const userId = currentUserId(request);
     const result = await prisma.membership.deleteMany({where: {id: routeParam(request, 'membershipId'), userId}});
     if (result.count === 0) throw new HttpError(404, 'Experience not found');
-    response.json(await loadUserProfile(userId, true));
+    response.json(await loadUserProfile(userId, userId));
 }));
 
 usersRouter.get('/search', requireUser, asyncHandler(async (request, response) => {
@@ -180,5 +194,5 @@ usersRouter.get('/search', requireUser, asyncHandler(async (request, response) =
 
 usersRouter.get('/:userId', requireUser, asyncHandler(async (request, response) => {
     const userId = routeParam(request, 'userId');
-    response.json(await loadUserProfile(userId, userId === currentUserId(request)));
+    response.json(await loadUserProfile(userId, currentUserId(request)));
 }));

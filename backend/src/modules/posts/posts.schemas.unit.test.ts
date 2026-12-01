@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import {describe, it} from 'node:test';
-import {inviteSchema, postInputSchema, respondSchema} from './posts.schemas.js';
+import {
+    INVITATION_MESSAGE_MAX_LENGTH,
+    inviteSchema,
+    messageSchema,
+    postInputSchema,
+    respondSchema,
+} from './posts.schemas.js';
 
 describe('posts.schemas', () => {
     it('accepts a valid project create payload', () => {
@@ -46,6 +52,17 @@ describe('posts.schemas', () => {
         });
         assert.equal(parsed.message, 'Join us');
         assert.throws(() => inviteSchema.parse({userId: 'not-a-uuid'}));
+    });
+
+    it('accepts and trims a message at the 500-character boundary', () => {
+        const message = 'x'.repeat(INVITATION_MESSAGE_MAX_LENGTH);
+        assert.equal(messageSchema.parse({message: `  ${message}  `}).message, message);
+    });
+
+    it('rejects a message longer than 500 characters', () => {
+        assert.throws(() => messageSchema.parse({
+            message: 'x'.repeat(INVITATION_MESSAGE_MAX_LENGTH + 1),
+        }));
     });
 
     it('only allows ACCEPT or DECLINE decisions', () => {

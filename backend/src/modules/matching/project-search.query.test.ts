@@ -20,6 +20,19 @@ describe('parseProjectSearchQuery', () => {
     it('rejects invalid source types', () => {
         assert.throws(() => parseProjectSearchQuery({sourceType: 'freelance'}));
     });
+
+    it('accepts the documented pagination boundaries', () => {
+        const first = parseProjectSearchQuery({limit: '1', offset: '0'});
+        const last = parseProjectSearchQuery({limit: '50', offset: '10000'});
+        assert.deepEqual([first.limit, first.offset], [1, 0]);
+        assert.deepEqual([last.limit, last.offset], [50, 10000]);
+    });
+
+    it('rejects pagination values outside the documented boundaries', () => {
+        assert.throws(() => parseProjectSearchQuery({limit: '0'}));
+        assert.throws(() => parseProjectSearchQuery({limit: '51'}));
+        assert.throws(() => parseProjectSearchQuery({offset: '-1'}));
+    });
 });
 
 describe('normalizeSkill', () => {
