@@ -52,10 +52,9 @@ export function AuthView() {
                     <img className="brand-logo" src="/findin-logo.webp" alt="FindIn"/>
                     <p className="brand-kicker">For builders and engineers</p>
                     <h1>Find your team, your job, your partners.</h1>
-                    <p className="brand-copy">Join open-source and private software projects, land paid tech roles,
-                        and team up on firmware, hardware and hackathons.</p>
+                    <p className="brand-copy">Join open source, private software projects, and more!</p>
                     <div className="brand-rule"/>
-                    <p className="brand-note">C, C++, Python, JavaScript, React, firmware, hardware and open source.</p>
+                    <p className="brand-note">C, C++, Python, JavaScript, React, firmware, hardware, collaboration, open source etc.</p>
                 </div>
             </section>
 
