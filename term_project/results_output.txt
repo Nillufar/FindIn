@@ -1,0 +1,224 @@
+
+MONTHLY DATASET
+            SPY_return  SHY_return  SPY_volatility  SHY_volatility  correlation   log_VIX  oil_return  log_SPY_volatility
+Date                                                                                                                     
+2010-01-31   -0.036343    0.007954        0.047717        0.003475    -0.315714  3.203559   -0.081527           -3.042474
+2010-02-28    0.031195    0.001604        0.049730        0.003599    -0.355137  2.970414    0.092880           -3.001155
+2010-03-31    0.060880   -0.002691        0.024388        0.002743    -0.084013  2.867331    0.051469           -3.713677
+2010-04-30    0.015470    0.003001        0.042588        0.004575    -0.651679  3.093313    0.028534           -3.156171
+2010-05-31   -0.079454    0.004529        0.091907        0.004629    -0.750951  3.467921   -0.141381           -2.386975
+
+MISSING VALUES
+SPY_return            0
+SHY_return            0
+SPY_volatility        0
+SHY_volatility        0
+correlation           0
+log_VIX               0
+oil_return            0
+log_SPY_volatility    0
+dtype: int64
+
+TOTAL MONTHLY OBSERVATIONS
+200
+
+TRAINING SAMPLE
+Observations: 160
+Start: 2010-01-31 00:00:00
+End: 2023-04-30 00:00:00
+
+TESTING SAMPLE
+Observations: 40
+Start: 2023-05-31 00:00:00
+End: 2026-08-31 00:00:00
+/home/user/FindIn/term_project/TERM_PROJECT.py:177: FutureWarning: adfuller currently returns a plain tuple whose length depends on the store and autolag arguments. In release 0.16 or after July 2027, whichever is later, the default behavior will switch to always returning an ADFullerResult. Set result_object=True to switch now, or result_object=False to keep the current behavior and silence this warning.
+  adf_stat, adf_pval, _, _, adf_crit, _ = adfuller(y_train, autolag="AIC")
+
+=== ADF Stationarity Test (Training Sample) ===
+ADF Statistic: -3.8937 | p-value: 0.002082
+Critical Values: {'1%': np.float64(-3.4733), '5%': np.float64(-2.8804), '10%': np.float64(-2.5768)}
+
+=== ACF & PACF (Lags 1 to 12) ===
+ Lag     ACF    PACF
+   1  0.5557  0.5557
+   2  0.4042  0.1381
+   3  0.2525 -0.0263
+   4  0.1096 -0.0865
+   5  0.1610  0.1619
+   6  0.1366  0.0284
+   7  0.1703  0.0688
+   8  0.1975  0.0627
+   9  0.1334 -0.0365
+  10  0.1163  0.0001
+  11  0.0041 -0.1104
+  12 -0.0581 -0.0614
+
+=== Top ARMA Candidates by BIC ===
+ p  q      AIC      BIC   LogLik  Converged
+ 1  0 173.5057 182.7124 -83.7528       True
+ 2  0 172.3288 184.6044 -82.1644       True
+ 1  1 172.8653 185.1409 -82.4326       True
+ 0  3 171.3076 186.6521 -80.6538       True
+ 1  2 173.1898 188.5343 -81.5949       True
+ 3  0 174.1689 189.5135 -82.0845       True
+ 2  1 174.2651 189.6096 -82.1326       True
+ 0  2 179.1314 191.4070 -85.5657       True
+
+=== Candidate Model Comparison & Diagnostics ===
+                        Model  Params   LogLik      AIC      BIC  Residual_Var  LB_p(6)  LB_p(12)  LB_Sq_p(6)  Converged
+       Candidate 1: ARMA(1,1)       4 -82.4326 172.8653 185.1409        0.1660   0.1981    0.1991      0.6307       True
+Candidate 2: ARMAX(1,1) [VIX]       5 -60.3745 130.7491 146.0936        0.1259   0.1304    0.0435      0.7851       True
+       Candidate 3: ARMA(2,1)       5 -82.1326 174.2651 189.6096        0.1653   0.1533    0.1802      0.6927       True
+
+--- Candidate 1: ARMA(1,1) Estimation Summary ---
+==============================================================================
+                 coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------
+const         -3.2785      0.090    -36.613      0.000      -3.454      -3.103
+ar.L1          0.6943      0.107      6.516      0.000       0.485       0.903
+ma.L1         -0.2062      0.130     -1.587      0.113      -0.461       0.048
+sigma2         0.1647      0.016     10.326      0.000       0.133       0.196
+==============================================================================
+
+--- Candidate 2: ARMAX(1,1) [VIX] Estimation Summary ---
+===============================================================================
+                  coef    std err          z      P>|z|      [0.025      0.975]
+-------------------------------------------------------------------------------
+const          -6.1782      0.301    -20.530      0.000      -6.768      -5.588
+lag1_ln_VIX     1.0019      0.104      9.674      0.000       0.799       1.205
+ar.L1           0.5166      0.699      0.739      0.460      -0.853       1.886
+ma.L1          -0.4303      0.724     -0.594      0.552      -1.850       0.989
+sigma2          0.1251      0.014      9.133      0.000       0.098       0.152
+===============================================================================
+
+--- Candidate 3: ARMA(2,1) Estimation Summary ---
+==============================================================================
+                 coef    std err          z      P>|z|      [0.025      0.975]
+------------------------------------------------------------------------------
+const         -3.2788      0.088    -37.262      0.000      -3.451      -3.106
+ar.L1          0.3884      0.560      0.693      0.488      -0.709       1.486
+ar.L2          0.1886      0.309      0.611      0.541      -0.416       0.793
+ma.L1          0.0858      0.556      0.154      0.877      -1.003       1.175
+sigma2         0.1641      0.016     10.362      0.000       0.133       0.195
+==============================================================================
+
+=== FIRST FIVE OUT-OF-SAMPLE FORECASTS ===
+            Actual_Volatility  Cand1_ARMA_1_1  Cand2_ARMAX_1_1_VIX  Cand3_ARMA_2_1
+Date                                                                              
+2023-05-31            0.03609         0.04043              0.03497         0.04081
+2023-06-30            0.03267         0.03993              0.04013         0.03930
+2023-07-31            0.02367         0.03774              0.02989         0.03784
+2023-08-31            0.03488         0.03186              0.02853         0.03189
+2023-09-30            0.03263         0.03730              0.03047         0.03653
+
+=== LAST FIVE OUT-OF-SAMPLE FORECASTS ===
+            Actual_Volatility  Cand1_ARMA_1_1  Cand2_ARMAX_1_1_VIX  Cand3_ARMA_2_1
+Date                                                                              
+2026-04-30            0.03964         0.04623              0.05823         0.04653
+2026-05-31            0.02991         0.04228              0.03767         0.04270
+2026-06-30            0.05037         0.03639              0.03347         0.03617
+2026-07-31            0.03411         0.04508              0.03773         0.04469
+2026-08-31            0.02961         0.03928              0.03646         0.03965
+
+=== OUT-OF-SAMPLE FORECAST ACCURACY ===
+              Model    RMSE     MAE  MAPE (%)  Mean_Bias  Corr_Actual  Converged_Fits  Valid_Forecasts
+Cand2_ARMAX_1_1_VIX 0.01840 0.00996  23.98082   -0.00178      0.37133              33               40
+     Cand1_ARMA_1_1 0.01950 0.01178  30.47915    0.00146      0.24384              40               40
+     Cand3_ARMA_2_1 0.01966 0.01193  30.84797    0.00149      0.22959              40               40
+
+SELECTED FINAL MODEL FOR PART 4:
+Cand2_ARMAX_1_1_VIX
+
+CONVERGENCE RESULTS
+Cand1_ARMA_1_1: 40 converged fits out of 40
+Cand2_ARMAX_1_1_VIX: 33 converged fits out of 40
+Cand3_ARMA_2_1: 40 converged fits out of 40
+
+=== SELECTED MODEL FOR PART 4 ===
+Cand2_ARMAX_1_1_VIX
+
+=== AVERAGE PORTFOLIO ALLOCATION ===
+Average SPY Weight: 82.97%
+Average SHY Weight: 17.03%
+Min / Max SPY Weight: 47.69% / 100.00%
+Months fully in SPY (target unreachable): 9
+
+=== DYNAMIC PORTFOLIO VOLATILITY ===
+Target Volatility: 3.00%
+Average Forecasted Volatility: 2.94%
+Average Realized Volatility: 3.09%
+
+=== VOLATILITY TARGETING ACCURACY (Realized vs 3% Target) ===
+                   Portfolio  Mean_Abs_Dev_from_Target (%)  RMSE_vs_Target (%)  Std_of_Realized_Vol (%)
+Dynamic Volatility Targeting                        0.7166              1.1931                   1.2050
+                Static 60/40                        1.0049              1.3374                   1.1768
+                    100% SPY                        1.0794              2.1435                   1.9953
+
+=== PORTFOLIO PERFORMANCE COMPARISON (TEST SAMPLE) ===
+                   Portfolio  Avg_Monthly_Return (%)  Monthly_Return_Std (%)  Avg_Realized_Vol (%)  Months_Realized_Vol_above_3%  Sharpe_Monthly  Sharpe_Annualized  Annualized_Return (%)  Max_Drawdown (%)  Cumulative_Return (%)  Final_Value_of_$1
+Dynamic Volatility Targeting                  1.3149                  2.8095                3.0886                            20          0.4680             1.6213                16.4435            7.8357                66.1058             1.6611
+                Static 60/40                  1.1453                  2.2435                2.3379                             5          0.5105             1.7684                14.3138            4.7918                56.1934             1.5619
+                    100% SPY                  1.7106                  3.6735                3.8443                            29          0.4657             1.6131                21.6417            8.3258                92.1355             1.9214
+
+=== TOTAL MONTHLY PORTFOLIO OBSERVATIONS ===
+40
+
+=== PART 4 RECOMMENDATION SUMMARY ===
+Sharpe (annualized): Dynamic 1.621 | 60/40 1.768 | SPY 1.613
+Max drawdown: Dynamic 7.84% | 60/40 4.79% | SPY 8.33%
+Final value of $1: Dynamic 1.6611 | 60/40 1.5619 | SPY 1.9214
+-> Volatility targeting delivered a LOWER Sharpe ratio than 60/40.
+
+=== RECOMMENDED ALLOCATION FOR SEPTEMBER 2026 (as of 31-Aug-2026) ===
+SPY vol forecast: 3.3433% | SHY vol forecast: 0.3585% | rho forecast: 0.2425
+SPY weight: 89.45% | SHY weight: 10.55%
+
+=== EX-POST DATA OBSERVATIONS ===
+SPY    63
+SHY    63
+VIX    65
+dtype: int64
+Start: 2026-08-03 00:00:00 | End: 2026-11-30 00:00:00
+
+=== EX-POST REALIZED MONTHLY DATA ===
+            SPY_return  SHY_return  SPY_volatility  SHY_volatility  correlation  log_VIX  log_SPY_volatility
+Date                                                                                                        
+2026-09-30    -0.00329    -0.00546         0.03046         0.00503      0.62527  2.79362            -3.49134
+2026-10-31    -0.00906     0.00915         0.03221         0.00439     -0.47893  2.96630            -3.43537
+2026-11-30    -0.03017     0.00103         0.09033         0.00604     -0.47442  3.08922            -2.40424
+
+=== EX-POST MONTHLY FORECASTS AND ALLOCATIONS ===
+            SPY_Forecast  SPY_Actual_Volatility  SHY_Forecast  SHY_Actual_Volatility  Correlation_Forecast  Correlation_Actual  SPY_weight  SHY_weight  Converged
+Date                                                                                                                                                             
+2026-09-30       0.03343                0.03046       0.00359                0.00503               0.24247             0.62527     0.89452     0.10548       True
+2026-10-31       0.03669                0.03221       0.00378                0.00439               0.26383            -0.47893     0.81237     0.18763       True
+2026-11-30       0.04355                0.09033       0.00382                0.00604               0.23805            -0.47442     0.68168     0.31832       True
+
+=== EX-POST REALIZED RETURNS AND VOLATILITY ===
+            Forecasted_Portfolio_Vol  Dynamic_Volatility  60_40_Volatility  100_SPY_Volatility  Dynamic_Return  60_40_Return  100_SPY_Return  Dynamic_Growth  60_40_Growth  100_SPY_Growth
+Date                                                                                                                                                                                      
+2026-09-30                      0.03             0.02758           0.01960             0.03046        -0.00352      -0.00416        -0.00329         0.99648       0.99584         0.99671
+2026-10-31                      0.03             0.02578           0.01855             0.03221        -0.00564      -0.00178        -0.00906         0.99085       0.99407         0.98768
+2026-11-30                      0.03             0.06069           0.05310             0.09033        -0.02024      -0.01769        -0.03017         0.97080       0.97649         0.95788
+
+=== EX-POST FORECAST ACCURACY (SPY volatility) ===
+              Model    RMSE     MAE  MAPE (%)  Mean_Bias
+Cand2_ARMAX_1_1_VIX 0.02719 0.01808  25.14785   -0.01311
+Test-sample (Part 3) accuracy of the same model for comparison:
+              Model   RMSE     MAE  MAPE (%)  Mean_Bias  Corr_Actual  Converged_Fits  Valid_Forecasts
+Cand2_ARMAX_1_1_VIX 0.0184 0.00996  23.98082   -0.00178      0.37133              33               40
+
+=== EX-POST VOLATILITY TARGETING ===
+Target Volatility: 3.00%
+Average Forecasted Volatility: 3.00%
+Average Realized Volatility: 3.80%
+
+=== EX-POST PORTFOLIO PERFORMANCE (Sep-Nov 2026) ===
+Note: with only 3 monthly observations, Sharpe ratios and return std are
+statistically unreliable; focus on returns, realized vol, and drawdown.
+                   Portfolio  Avg_Monthly_Return (%)  Monthly_Return_Std (%)  Avg_Realized_Vol (%)  Months_Realized_Vol_above_3%  Sharpe_Monthly  Sharpe_Annualized  Annualized_Return (%)  Max_Drawdown (%)  Cumulative_Return (%)  Final_Value_of_$1
+Dynamic Volatility Targeting                 -0.9801                  0.9100                3.8019                             1         -1.0770            -3.7308               -11.1778            2.9199                -2.9199             0.9708
+                Static 60/40                 -0.7875                  0.8583                3.0415                             1         -0.9176            -3.1786                -9.0789            2.3514                -2.3514             0.9765
+                    100% SPY                 -1.4175                  1.4149                5.1002                             3         -1.0018            -3.4703               -15.8140            4.2122                -4.2122             0.9579
+
+All tables saved to ./results and figures to ./results/figures

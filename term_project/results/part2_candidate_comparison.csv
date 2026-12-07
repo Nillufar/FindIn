@@ -1,0 +1,4 @@
+Model,Params,LogLik,AIC,BIC,Residual_Var,LB_p(6),LB_p(12),LB_Sq_p(6),Converged
+"Candidate 1: ARMA(1,1)",4,-82.4326,172.8653,185.1409,0.166,0.1981,0.1991,0.6307,True
+"Candidate 2: ARMAX(1,1) [VIX]",5,-60.3745,130.7491,146.0936,0.1259,0.1304,0.0435,0.7851,True
+"Candidate 3: ARMA(2,1)",5,-82.1326,174.2651,189.6096,0.1653,0.1533,0.1802,0.6927,True
