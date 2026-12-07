@@ -24,10 +24,25 @@ findin/
 │       ├── modules/          # Feature modules
 │       └── server.ts         # API composition root
 ├── packages/shared/          # Shared API contracts and types
-├── docs/                     # Architecture and contribution docs
+├── docs/                     # Engineering dossier
+│   ├── product-requirements/
+│   ├── models-architecture/
+│   ├── planning-risk/
+│   ├── ai-provenance/
+│   └── weekly-stand-ups/
 ├── docker-compose.yml
 └── .env.example
 ```
+
+## Engineering Dossier
+
+| Location | Contents |
+|---|---|
+| [docs/product-requirements/](./docs/product-requirements/) | Vision, scope, stories, traceability |
+| [docs/models-architecture/](./docs/models-architecture/) | Architecture, models, ADRs |
+| [docs/planning-risk/](./docs/planning-risk/) | Planning, DoD, risks |
+| [docs/ai-provenance/](./docs/ai-provenance/) | AI Engineering Log and provenance |
+| [docs/weekly-stand-ups/](./docs/weekly-stand-ups/) | Weekly stand-up notes |
 
 ## Run locally
 
